@@ -4668,3 +4668,4187 @@ Die UI darf keinen Pauschalfehler zeigen. Der konkrete Fehlerschritt, der bekann
 ## Dokumentationsabschluss
 
 Dieses Dokument ist umfangreicher als ein Repository-README in einem Platzhalterprojekt und darf daher erst als Spezifikation, nicht als Implementierungsnachweis verstanden werden. Die nächste Aufgabe ist kein weiteres Branding- oder Feature-Listing, sondern ein minimales, isoliert testbares Feature mit eindeutiger Abnahme. Erst wenn ein Commit, Build, Test und Remote-Stand existieren, darf der Status auf „implementiert“ oder „verifiziert“ erhöht werden.
+
+# 15–96. Domänenweise Produkt-, Sicherheits- und Abnahmeanforderungen
+
+## 15. First Boot und Willkommensfluss
+
+### Ziel und Abgrenzung
+Der erste Boot ist das Ende der Nova-Installation und der Beginn einer normalen Orbit-Benutzersitzung. Wie der erste erfolgreiche Login einen überspringbaren Assistenten startet, ohne Greeter, Passwort oder Herstellerinformationen zu ersetzen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Nur nicht-sensitive Startdaten aus der Installation, Benutzersitzungs-ID, Orbit-Verfügbarkeit und lokale Betriebszustände.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Neuer Benutzer oder Gast erhält einen zustandsgerechten Marker, Gast erhält keine dauerhafte vollständige Konfiguration.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Der Logout, Absturz, unsichere Sessionwechsel oder ein fehlender Marker dürfen nicht als Abschluss interpretiert werden.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Die Zusammenfassung darf keine Konten- oder Cloudpflicht anzeigen; keine Daten verlassen den Rechner allein durch den Start.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 16. Willkommen, Versionsanzeige und Nutzerorientierung
+
+### Ziel und Abgrenzung
+Die Begrüßungsseite erklärt Zweck, Option und möglichen späteren Weg in Einstellungen. Die Nutzeroberfläche zeigt einen lokalen Release-Status und keine erfundenen Cloud- oder Supportservices.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: PinkStarOS-Release, Debian-Codename, lokales Wallpaper-Profil und vorhandene Orbit-Sitzungsdaten.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Die Version kommt aus `/etc/os-release` oder einer geprüften Orbit-SystemAPI, niemals aus einer festen UI-Konstante.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Unpassende Version, fehlende Datei oder Read-only-Zustand führen zu „Version nicht verfügbar“, nicht zu einer falschen 1.0-Aussage.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Systemsuche oder Domainprüfung bei der Begrüßung; keine Telemetrie, keine Kontenabfrage.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 17. Locale-Auswahl für Deutsch und Englisch
+
+### Ziel und Abgrenzung
+Sprachen, Datum, Zahlen und technische Begriffe werden in einer separaten Lokalisierungsschicht verwaltet. DE/EN wird als minimale Freigabe gewählt; keine automatische Annahme einer Übersetzung, bevor die Sprache bestätigt ist.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Lokale `locale`, System-Regionaldaten, Kosmos-Hinweise und Benutzerpräferenz.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Die Auswahl wird nur nach sichtbarer Vorschau über eine bestehende Locale-Schnittstelle übernommen; Fehler sind rückverfolgbar.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Eine ungültige Locale erzeugt keinen Mischzustand; der vorherige Wert bleibt oder die Systemvorgabe wird deutlich als Fallback benannt.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Es werden keine geografischen oder Kontodaten zur Sprachwahl übertragen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 18. Tastaturauswahl und Tastaturtest
+
+### Ziel und Abgrenzung
+Der Nutzer kann Layout, Variante und Eingabemethode prüfen, bevor er fortfährt. Tastaturauswahl, Testfeld, Tastenkombinationsansicht und der Weg zurück zu den Orbit-Einstellungen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Validierte Layout-ID, regionale Variante, Compose-/IME-Status und Screenshot-/Fokusposition.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Ein Layout wird über eine eng autorisierte System- oder Sitzungs-Schnittstelle gesetzt; kein freier Shell-String darf angenommen werden.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Unbekannte Layoutnamen werden abgelehnt; fehlende Assets führen zu einem sichtbaren „nicht verfügbar“-Status.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Tasteneingaben oder eingegebenen Testtexte werden persistiert oder protokolliert.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 19. Region und Zeitzone
+
+### Ziel und Abgrenzung
+Region und Zeitzone werden getrennt, weil Region Sprache und Standards beeinflusst, Zeitzone aber technische Uhrdaten betrifft. Die Auswahl soll UTC-/Windows-Dualboot-Hinweise geben und manuelle Auswahl ermöglichen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: IANA-Zone, RTC-Modus, vorhandene Systemzeitzone und optionaler Geo-Hinweis.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. GeoClue darf nur optional oder gar nicht beteiligt sein; manuelle Auswahl bleibt möglich und überschreibt keinen unsicheren Vorschlag.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Ungültige Zone, fehlendes Tzdata oder RTC-Widerspruch führt zu einer Warnung und zu einer manuellen Alternative.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Standortübertragung für automatische Zeitzone; nur Benutzerzustimmung rechtfertigt einen Standortdienst.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 20. Netzwerkseite und Verbindungsstatus
+
+### Ziel und Abgrenzung
+Die Netzwerkseite prüft Ethernet, WLAN und Captive-Portal-Zustände verständlich. Offline ist ein legitimer Zustand, kein globaler Fehler.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: NetworkManager-Status, Interface, IPv4/IPv6, Gateway und Captive-Portal-Erkennung.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Read-only-Erkennung, Auswahl durch Secret- oder Network-Dialog, keine direkten Passwort- oder Schlüsselprotokolle.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Kein Link, fehlender Treiber oder gesperrte Schnittstelle erzeugt eine klare Fortsetzoption.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine SSID- oder Passwortdaten werden in Daybreak-Dateien gespeichert; keine externe DNS-Abfrage zur Erkennung.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 21. Ethernet und kabelgebundenes Netz
+
+### Ziel und Abgrenzung
+Ethernet soll bevorzugt geprüft werden, wenn eine Verbindung tatsächlich aktiv ist. Der Benutzer erhält Interface, Link-Status und das Ergebnis einer lokalen Konnektivitätsprüfung.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Transportname, Carrier, DHCP/IPv4/IPv6, DNS-Quelle und Link-Status.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Daybreak zeigt nur Status; Änderungen erfolgen über den NetworkManager oder die bestehende Orbit-Einstellung.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Umbenannte Interfaces, fehlender Treiber oder DHCP-Ausfall werden separat angezeigt.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+MAC/Netzdetails dürfen nicht dauerhaft oder an MoritzLabs übertragen werden.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 22. WLAN und Funkfreigaben
+
+### Ziel und Abgrenzung
+WLAN wird nur sichtbar, wenn der Netzwerkdienst verfügbar ist und eine Freigabe vorliegt. Der Benutzer wählt ein Netz oder überspringt die Verbindung; das WLAN wird nicht heimlich eingeschaltet.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Scan-Ergebnis, Sicherheitsmodus, vorhandene Profile und bestehende Verbindungsstatus.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Das eigentliche Passwortdialog und Secret-Handling liegen in der bewussten Systemkomponente, nicht in Daybreak.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Verdecktes Netz, Timeout, falsches Passwort oder Funk gesperrt führen zu einer Wiederholung oder Offline-Option.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine SSID-Listen und keine Zugangsdaten in Daybreak-Logs oder Telemetrie.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 23. Captive Portal
+
+### Ziel und Abgrenzung
+Ein Captive Portal wird als begrenzte Netzumleitung erkannt und nicht als allgemeiner Internetcheck missverstanden. Der Nutzer erhält eine klare Frage, ob ein Browser für die Anmeldung geöffnet werden soll.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Portalstatus, geöffnete URL und Bestätigung eines lokalen Browserfensters.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Ein Portal öffnen darf keine automatische Account-Anlage oder Telemetrie starten.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Portal nie erreichbar oder Browser fehlt: Weiterführung ohne Internetbleibt möglich.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Die URL darf nur vorübergehend und in einer sichtbaren Browseransicht erscheinen, keine Eingaben werden protokolliert.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 24. 802.1X und Organisationsnetze
+
+### Ziel und Abgrenzung
+Enterprise-Netze werden transparent als Fachszenario gekennzeichnet. Keine automatische Übernahme von Benutzername oder Zertifikat aus einer fremden Quelle.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: CA, Anonym-ID, Benutzername und Authentifizierungsmethode, nur soweit sie zum Backendprofil gehören.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Die Konfiguration erfolgt über bestehende NetworkManager-/Cert-Mechanismen und eine enge Bestätigung.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Falsche CA, abgelaufene Identität oder fehlendes Zertifikat ergeben klare Fehler und keinen stillen Fallback.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Passwörter, Zertifikatspassphrasen und Identitäten dürfen nicht in der Assistentendatenbank erscheinen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 25. Offline-Modus
+
+### Ziel und Abgrenzung
+Offline-Modus ist kein globaler Flag, sondern ein Ablauf mit lokalen Funktionen und ungeprüften externen Diensten. Alle lokalen Seiten bleiben nutzbar; externe Abhängigkeiten werden übersprungen oder als später prüfbar markiert.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Lokaler Systemstatus, verfügbare Paketdatenbank und Dienstverfügbarkeit.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Keine Netzänderung für den Offline-Modus; bestehende Ethernet-/WLAN-Einstellungen bleiben erhalten.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Fehlende Paketlisten oder Updatequellen werden als unbekannt angezeigt.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Wiederholungsanforderung oder Telemetrie-Upload bei fehlender Verbindung.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 26. Benutzerkonto-Anlage nach Nova
+
+### Ziel und Abgrenzung
+Daybreak setzt kein neues Benutzerkonto um, sondern erklärt den bereits angelegten lokalen Account. Der Nutzer kann Benutzerkonto, Passwortfälligkeit oder Autologin nur über bestehende Einstellungen prüfen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Benutzer-ID, lokal angelegte Accountmetadaten und Administratorstatus, ohne Passwortinhalte.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Keine Root-GUI; Accountänderungen nur über autorisierte Systemschnittstelle.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Accountdaten fehlen oder passen nicht zur Sitzung: Daybreak startet keine stille Neukontentfernung.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Passwortübergabe an Daybreak, keine Persistenz, keine Logausgabe.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 27. Passwort-Hinweise und lokale Sicherheit
+
+### Ziel und Abgrenzung
+Wenn Nova eine Passwortstrategie verwendet hat, soll Daybreak keine schwachen Regeln erfinden. Der Assistent erklärt Sperren, Administratorrechte und Passwort-Fallback verständlich.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: PAM-/Accountstatus und lokale Sicherheitshinweise.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Keine Kennwortabfrage außerhalb der bestehenden Greeter-/PAM-Aktion.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Passwortdaten werden nie in UI-State oder Marker geschrieben.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Klartextpasswörter in IPC, Logs oder Crash-Dumps.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 28. Privatsphäre und Einwilligung
+
+### Ziel und Abgrenzung
+Privacy wird als funktionsbezogene Entscheidung dargestellt, nicht als generische große Zustimmung. Jede Option erklärt Datenkategorie, Empfänger, Zweck, Speicherung und Widerruf.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Feature-Consent, lokale DNS/NTP-Konfiguration und getrennte opt-in-Optionen.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Nur explizite Auswahl setzt Consent; Standard bleibt ausgeschaltet.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Ein Consent-Dienst fehlt: Status „nicht verfügbar“, keine Annahme.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Kein Standard-Telemetrieempfänger; keine Kontaktdaten oder Seriennummern.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 29. Telemetrie-Sperre
+
+### Ziel und Abgrenzung
+Die Telemetrieposition wird ausdrücklich auf „kein Standardaktivierung“ festgelegt. Bis ein freigegebenes Schema existiert, darf keine Telemetrieoption ausgewählt oder gesendet werden.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Separater Consent-Status, Schema-ID und Protokollversion.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Aktivierung nur über spätere, ausdrücklich freigegebene Schnittstelle und ohne Bindung an den Abschluss.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Fehlendes Schema oder unbekannter Wert wird als nicht zugestimmt behandelt.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Nutzungsdaten, Kennungen, Hardware-Hashes oder Absturzinhalte standardmäßig versandt.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 30. Browserwahl und Offline-Auswahl
+
+### Ziel und Abgrenzung
+Der Browser wird aus vorhandenen oder bei Nova gewählten Optionen bestätigt. Chromium-Quasar optional, Chrome, Firefox oder Tor werden nur nach Weiterverteilungs- und Offlineprüfung angeboten.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Paket-/Desktop-Installationstatus und Browser-MIME-Signal.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Kein ungefragtes Paketinstallieren oder Store-Katalog; Änderungen erfolgen über bestehenden MIME-/Desktopmechanismus.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Browser fehlt oder Paketstatus unbekannt: nicht verfügbar statt installiert.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Tor-Konfiguration darf nicht durch ein PinkStarOS-Theme oder Flags verändert werden.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 31. Standardprogramme
+
+### Ziel und Abgrenzung
+Daybreak bestätigt Standardbrowser und grundlegende Datei-/Link-Programme. Die Auswahl darf nur vorhandene Desktopprogramme oder freigegebene MIME-Einträge anbieten.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: MIME-Datenbank, `.desktop`-IDs und vorhandene Standardwerte.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Ein autorisierter MIME-/D-Bus-Aufruf setzt die Auswahl für den Benutzer.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+MIME-Unregistrierung oder fehlende Desktop-Datei führt zu einer Warnung.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine private Dateiliste oder Inhaltsanalyse für die Auswahl.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 32. Erscheinungsbild und Graphit/OLED
+
+### Ziel und Abgrenzung
+Die Oberfläche bietet vorhandene Graphit-/OLED-/Akzentoptionen nach Orbit-Design. Keine neue Themesprache oder parallele Konfigurationsdatei.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Orbit-Theme-ID, Hintergrund-ID, Akzentwerte und vorhandene Systemtöne.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Preview und Commit über vorhandene Orbit-Schnittstelle; Änderungen nur nach sichtbarer Auswahl.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Asset fehlt oder Theme nicht geladen: vorheriger Theme-Wert bleibt.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Kein Netzwerkdownload eines Hintergrundes; keine Gerätekennung in Theme-Dateien.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 33. Akzentfarben
+
+### Ziel und Abgrenzung
+Akzentfarben werden aus einer geprüften Orbit-Palette ausgewählt. Kontrast, Legibility und Farbblindheit werden berücksichtigt.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Palette-ID und vorhandener Akzentwert.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Nicht direkt ein beliebiger Hexwert aus Text; nur kuratiertes UI-Feld.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Ungültige Farbe oder fehlende Palette führt zu einem neutralen Standard.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Telemetrie über Theme-Präferenzen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 34. Hintergrundbild
+
+### Ziel und Abgrenzung
+Das Hintergrundbild verwendet vorhandene freigegebene Orbit-/Branding-Assets. Kein unerwarteter Remote-Fetch oder temporärer Asset-Download.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Lokale Asset-ID, Monitorerkennung und Hintergrundmodus.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Asset-Pfad wird validiert und über die bestehende Desktop-API gesetzt.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Asset fehlt oder Lizenzstatus ungeprüft: nicht anbieten.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Analyse privater Bilder oder Upload von Bilderstatistik.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 35. Systemtöne
+
+### Ziel und Abgrenzung
+Systemtöne werden transparent erklärt und können deaktiviert bleiben. Keine erzwungene Boot- oder Fehlersoundausgabe.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Orbit-Soundsystem-Status und lokale Sound-Assets.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Nur vorhandene Orbit-Töne wählen; keine neue globale Soundpolitik.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Fehlendes Audio oder Soundpaket: „nicht verfügbar“.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Audioaufnahme oder Übertragung.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 36. Auflösung, Skalierung und Monitor
+
+### Ziel und Abgrenzung
+Anzeigeoptionen werden erst nach Erkennung des aktuellen Displays angeboten. Auflösung und Skalierung können mit zeitbegrenzter sicherer Rücknahme geändert werden.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Output-ID, Modi, Metadaten, Skalierung und Hauptmonitor.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Change-Plan mit geprüftem Output-ID, Vorschau und Autorisierung, wenn nötig.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Unbekannter Output, ungültiger Modus oder Nichtbestätigung führt zur automatischen Rücknahme.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Seriennummern oder Monitor-EDID werden extern übermittelt.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 37. Textgröße und Schriftkontrast
+
+### Ziel und Abgrenzung
+Textgröße wird als Lokalkonfiguration geprüft und nicht als permanente globale Überschreitung. Moritz Fonts bleiben Orbit-Default, Noto/DejaVu bilden Fallback für fehlende Zeichen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Textscale, Fontstatus und vorhandene Schriftfamilie.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Bestehende Orbit-/Fontconfig-Schnittstelle setzt nur benutzerbezogene Werte.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Fontdateien fehlen oder doppelte statische/variable Einträge: keine Installation oder Katalog.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Fontdaten oder eingegebenen Texte werden an Dienste gesendet.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 38. Screenreader
+
+### Ziel und Abgrenzung
+Screenreader-Unterstützung wird mit dem Ziel „Tastatur und AT-Sichtbarkeit“ geplant. Orca oder ein vorhandenes Accessibility-Backend wird nicht heimlich installiert.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Screenreader-Status, Locale und Orbit-Accessibility-API.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Nur Vorhandenes aktivieren oder Einstellungen öffnen; keine Root-Aktion.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+AT fehlt: Status „nicht verfügbar“ und Tastatur-Alternative bleiben sichtbar.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Bildschirminhalte oder Sprachtexte werden aufgezeichnet.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 39. Keyboard-Only und OSK
+
+### Ziel und Abgrenzung
+Keyboard-Only ist ein vollständiger Bedienweg, keine Ergänzung zur Maus. Tab, Pfeile, Enter, Escape, Fokus zurück und Live-Meldungen werden geprüft.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Orca-/AT-Status, virtuelle Tastaturverfügbarkeit und Widget-Fokus.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. OSK nur über vorhandene Schnittstelle und bei Touch/Focus Bedarf anzeigen.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+OSK nicht verfügbar: Textfelder können per Hardwaretastatur bedient werden.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Tastatureingaben außerhalb des Textfeldes persistieren.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 40. Touchpad und Scrollrichtung
+
+### Ziel und Abgrenzung
+Touchpad-Einstellungen sind optional und an vorhandene Geräte gebunden. Tippen, natürliche/klassische Scrollrichtung und Scrollgeschwindigkeit werden getrennt erklärt.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: libinput/udev-Gerät-ID und vorhandene Benutzereinstellungen.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Nur vorhandener Device-/Settings-Dienst erhält eine validierte Auswahl.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Unbekanntes Gerät oder gesperrte Änderung: „nicht verfügbar“.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Gerätefingerabdrücke oder Nutzungsprotokolle werden gespeichert.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 41. Bedienungshilfen für Sicht und Bewegung
+
+### Ziel und Abgrenzung
+Kontrast, Großtext, Reduziertes Bewegungsprofil und Benutzernavigation werden als Optionen behandelt. Nicht alle Barrierehilfeoptionen dürfen durch ein einziges Telemetriemodell beschrieben werden.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Orbit-Accessibility-Werte und lokale Benutzereinstellungen.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Bestehende Einstellungen werden vor Änderung angezeigt und bestätigt.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Backend fehlt oder Einstellung nicht unterstützt: kein Shutdown oder Deaktivieren anderer Einstellungen.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Nutzungsanalyse für Nutzungshilfen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 42. Orbit-Tour
+
+### Ziel und Abgrenzung
+Die Orbit-Tour erklärt Super-Taste, Komet, freie Fenster, Kacheln und Arbeitsflächen. Die Tour ist optional und darf nicht die erste Wahl erzwingen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Lokaler Tutorialinhalt, Tastaturbelegung und Orbit-Version.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Keine Systemänderungen bei der Tour; weiterführende Einstellungen nur auf Anforderung.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Orbit-Funktion fehlt oder Oberfläche unterscheidet sich: Hinweis statt falscher Abbildung.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Eingabe- oder Bildschirminhalte werden aufgezeichnet.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 43. Komet, Terminal und Tastatur
+
+### Ziel und Abgrenzung
+Die Tour zeigt Komet als Terminal und erklärt TTY-Fallback ohne Boot-oder Accountverpflichtung. Die Terminaldarstellung muss Font-Fallback und Tastatur-Layout testen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Moritz Code, Terminalversion und verifizierte Tastaturkürzel.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Keine Shell-Befehle aus Tutorialtext ausführen; nur dokumentierte Shortcut-Hilfe.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Komet fehlt: Link oder Hinweis auf normale Terminal-Alternative, kein Fehlerblocker.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine ausgeführten Befehle werden in Daybreak protokolliert.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 44. Fenster, Kacheln und Arbeitsflächen
+
+### Ziel und Abgrenzung
+Die Tour erklärt freie Fenster, Tiling, Resize und mehrere Arbeitsflächen. Es werden keine Desktops oder Hot-Corners automatisch angepasst.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Vorhandene Orbit-Workspace-Einstellungen und Hot-Corner-Status.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Nur optional in einem bestehenden Settings-Modul ändern.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Orbit-API fehlt: Tour bleibt rein erklärend.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Fensterinhalte oder Appnamen werden gespeichert.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 45. Screenshots und Cast
+
+### Ziel und Abgrenzung
+Die Tour erläutert Screenshot-, Rekord- und Cast-Funktionen mit Sichtbarkeit und Stopfenster. Screencast benötigt explizite Zustimmung und sichtbare aktive Freigabe.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Orbit-Portalstatus, Nutzeraktion und bestehendes Capture-Tool.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Keine unautorisierte IPC-Eingabe oder Remoteaufnahme; Stop muss sofort erreichbar sein.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Portal abgelehnt oder Tool fehlt: überspringen, später öffnen.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Capture-Daten, kein Pixelinhalt und kein Clipboard-Loop automatisch übertragen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 46. Parallax-Pairing
+
+### Ziel und Abgrenzung
+Parallax ist optional und steht in der Roadmap als separater Android-Link. Der Assistent koppelt kein Gerät automatisch und verlangt kein Konto.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: QR-Payload, öffentlicher Schlüssel und Capability-Liste, nur lokal verarbeitet.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Änderung erfolgt über Parallax-eigene UI und berechtigte Pairing-Schnittstelle.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Pairingfehler, falscher Schlüssel oder kein Handy: Abschluss ohne Handy möglich.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine privaten Dateien, Clips oder Benachrichtigungen ohne Einzelfreigaben.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 47. Parallax-Berechtigungen
+
+### Ziel und Abgrenzung
+Jede Parallax-Funktion erhält eine eigene Berechtigung. Benachrichtigungen, Clipboard, Dateitransfer, Eingabe und Mirroring werden getrennt.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Capability-ID und Feature-Consent je Gerät.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Widerruf ist sichtbar und kehrt in Orbit-/Parallax-Einstellungen zurück.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Lock, Absturz oder Disconnect zieht Eingabe- und Remote-Rechte sofort zurück.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Benachrichtigungsinhalte auf gesperrtem Bildschirm.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 48. Sanctuary, Backup und Wiederherstellung
+
+### Ziel und Abgrenzung
+Umbra ist die geplante Komponente für Recovery und Backup. Daybreak erklärt Zustand und öffnet Umbra, führt aber keine automatische Cloud- oder Restore-Operation aus.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Backupstatus, Verschlüsselungsstatus und verfügbaren Recoverypfad.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Nur lesender Status oder erklärender Link; destruktive Aktionen brauchen Vorschau und Bestätigung außerhalb des Assistenten.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Umbra fehlt oder keine externe Sicherung: Status nicht verfügbar.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Backups oder privaten Daten werden standardmäßig angelegt.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 49. Verschlüsselungsstatus
+
+### Ziel und Abgrenzung
+Der Verschlüsselungsstatus erklärt LUKS oder andere festgelegte Backends ohne Falschaussage. Der Assistent kennt keinen Schutzstatus aus dem Installationslauf, wenn er nicht verifiziert ist.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Krypt-Gerätemapper, Installer-Zusammenfassung und bestätigter Recoveryhinweis.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Nur Status lesen; kein Verschlüsselungsschlüssel in UI oder Logs.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Unlesbarer Status oder kein Verschlüsselungsstatus: „nicht verifiziert“.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Passphrase oder Schlüsseldatei persistieren.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 50. DNS und NTP-Privatsphäre
+
+### Ziel und Abgrenzung
+DNS und NTP werden getrennt und transparent erklärt. MoritzLabs-Dienste sind optional, System-/DHCP-/Netz-DNS bleibt möglich.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: DNS-Backend, NTP-/NTS-Status und lokale Netzvorgaben.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Keine erzwungenen MoritzLabs-Server; Änderungen nur über bestehenden Netzwerk-/Dienstmechanismus.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Ausfall führt zu NTS-/DNS-Fallback nach dem Systemmodell.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Standort-, Geräte- oder Accountdaten an NTP/DNS standardmäßig senden.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 51. Optionales Dienste-Opt-in
+
+### Ziel und Abgrenzung
+Optionale Dienste werden einzeln erklärt. Updates, DNS, NTP, Parallax, Hintergrunddienste und Telemetrie dürfen nicht als ein Paketpaket erscheinen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Consent-IDs, Betriebssystemdienststatus und bestehende Konfiguration.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Jede Zustimmung setzt genau eine Funktion; Widerruf führt zur vorhandenen Settings-Seite.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Dienst fehlt oder offline: überspringbar und nicht als Fehler der lokalen Einrichtung.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Integration mit Produkten, die keine Zustimmung benötigen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 52. PinkPkg-/Apsis-Paketstatus
+
+### Ziel und Abgrenzung
+Der Apsis-/APT-Status wird als lokale Paketlage dargestellt. Sicherheitsupdates und ein Neustartbedarf werden verständlich erklärt.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: dpkg-/APT-/Apsis-Status, Deb822-Quellen, letzte Prüfung und Neustartflag.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Keine Root-Shell; Status lesen und Autorisation über enges Backend für Updates.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+APT-Lock, fehlende Quelle, Fehler oder Offline werden als Wartungsstatus ausgegeben.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Paketlisten oder Hardwaredaten an externe Dienste senden.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 53. Updateprüfung
+
+### Ziel und Abgrenzung
+Eine Updateprüfung darf nur so weit laufen, wie eine bereits freigegebene Policy erlaubt. Die UI kann Apsis-Status anzeigen und eine Updateaktion vorbereiten, aber nicht heimlich starten.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Prüfzeit, Update-Listenversion, Signaturstatus und Neustartbedarf.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Autorisation über polkit oder D-Bus; keine beliebigen Root-Kommandos.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Abgelaufener Schlüssel, falsche Signatur oder Lock führt zu Blockierung statt stiller Installation.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Benutzerpasswörter oder Secrets in Logs.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 54. Updateausführung und Neustart
+
+### Ziel und Abgrenzung
+Ein Update ist eine separate Transaktion mit Vorschau, Autorisierung und Ergebnis. Die UI fragt keine Datenträgeränderung oder Kerneloption ohne klare Zuständigkeit ab.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: APT-Simulation, Paketgröße, betroffene Pakete, Neustartbedarf und Rückkehrstatus.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Nur autorisierte Apsis-/APT-Transaktion; kein Shell-String.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Stromausfall oder Abbruch darf keinen fiktiven Abschluss erzeugen; Umbra-/Kernel-Fallback bleibt möglich.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Paketlisteninhalte oder private Pfade in Statusmeldungen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 55. Dienstabhängigkeit und Paketfehler
+
+### Ziel und Abgrenzung
+Daybreak muss Missing-, Offline-, Partial- und Broken-State unterscheiden. Missing bedeutet nicht dasselbe wie Fehler; Offline bedeutet nicht dasselbe wie abgelehnt.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Systemd-/D-Bus-/Dienststatus und dpkg-Basisstatus.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Status lesen, nicht Dienste starten oder reinstallieren, außer über separaten autorisierten Weg.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Fehler oder fehlender Dienst erzeugt Weiter-/Später-/Reopen-Option.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Geheimnisse aus Service-Logs verwenden.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 56. IPC-Schnittstellen
+
+### Ziel und Abgrenzung
+Die IPC-Schnittstelle ist eine dokumentierte vertrauenswürdige Grenzschicht. UI und Backend kommunizieren über versionierte Ereignisse, keine beliebigen Befehle.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Request-ID, Schema-Version, User-ID, Autorisierungs-Token und deklarative Aktion.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Peer, Rechte, Socketdatei und Sessionkontext werden vom autorisierten Dienst geprüft.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Unbekannte Aktion oder falscher Peer führt zu Ablehnung und Audit-Eintrag.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Passwort-, Secret- oder private Datei-Inhalte über IPC.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 57. IPC-Format und Validierung
+
+### Ziel und Abgrenzung
+Anfragen sollen deklarativ und strikt typisiert sein. Keine Shell-Ausführung aus Benutzereingabe oder Feldinhalt.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Enum-Aktion, Ziel-ID, Validierungsschema und serialisierter Status.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Maximalfeldgröße, Zeitablauf und Request-ID gegen Replay schützen.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Oversized, duplicate oder malformed Nachrichten werden abgelehnt.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Nachrichten mit Klartext-Benutzergeheimnissen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 58. Privileggrenze und polkit
+
+### Ziel und Abgrenzung
+Systemweite Änderungen laufen über vorhandene eng autorisierte Schnittstellen. Keine Root-GUI und keine setuid-Erweiterung für Komfort.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: polkit-/D-Bus-Action-ID, Nutzer-ID und Preview-Hash.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Der autorisierte Dienst prüft Ziel und Aktion erneut.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Autorisierung abgelehnt oder abgelaufen: keine Änderung, verständliche Meldung.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine polkit-Passwörter speichern oder weitergeben.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 59. Security-Modell für Benutzeränderungen
+
+### Ziel und Abgrenzung
+Benutzerbezogene Änderungen dürfen nur den authentifizierten Benutzer betreffen. Kein fremder Benutzerprofil- oder Gastdatenzugriff.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Session-Identity, UID und Marker-Owner.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Die UI erhält vom Backend bestätigte UID-/Session-Daten.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+UID-Wechsel oder Root-Kontext führt zur Ablehnung.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Benutzerdaten aus fremden Homes lesen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 60. Input-Sicherheit
+
+### Ziel und Abgrenzung
+Alle Eingaben werden validiert und nicht als Befehlsargument interpretiert. Layout-ID, Zeitzone, URL, Geräte-ID und Package-ID erhalten Whitelists oder strukturierte Schema.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Typ, Länge, Zeichenmenge und referenzierter Systemwert.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Anfragen werden im Backend validiert und ein zweites Mal im Systemdienst.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Injectionversuche werden als ungültig abgewiesen und nicht im technischen UI-Text wiederholt.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Benutzereingaben in Shell, SQL oder Dateipfad ohne Escape- und Whitelistprüfungen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 61. Secrets und Logging
+
+### Ziel und Abgrenzung
+Das Loggingmodell darf keine Passwörter, WLAN-Schlüssel, Pairing-Keys oder Content-Hashing speichern. Nur Zustands- und Fehlercodes werden in technischen Logs gehalten.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Request-ID, Step-ID, sanitized error class und Timestamp.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Redaction-Pipeline entfernt Secrets; Export ohne private Inhalte.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Ein Secret wird erkannt: Logeintrag verworfen oder redigiert.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Crash-Reports dürfen keine Benutzerdaten enthalten.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 62. Package-Zustandsmodell
+
+### Ziel und Abgrenzung
+Der Paketstatus ist getrennt vom Daybreak-Fortschritt. „Paket installiert“, „Update verfügbar“, „Fehler“ und „nicht geprüft“ sind vier Zustände.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: dpkg-State, APT-Index, Apsis-Result und Lock.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Read-only-Abfrage plus autorisierte Aktion.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Abgebrochene oder unvollständige Transaktion bleibt sichtbar.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Paketdaten außer lokalen Statusinhalten senden.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 63. Zustandsmaschine UI
+
+### Ziel und Abgrenzung
+Die UI führt keine impliziten globalen Zustände ohne Übergangsmatrix. Seitenstatus, Autorisierungsstatus und Markerstatus müssen getrennt bleiben.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Enum-State, Actor, Input-Hash, Request-ID und commit-ID.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Jeder Übergang hat Vorbedingung und Nachbedingung.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Ungültiger Übergang wird zurückgewiesen und nicht als „done“ dargestellt.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Kein Zustandswechsel enthält heimlich personenbezogene Werte.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 64. Wiederaufnahme
+
+### Ziel und Abgrenzung
+Unterbrechung darf keine halbfertige Sicherheit oder privilegierte Änderung verschleiern. Beim nächsten Start wird die nächste nicht abgeschlossene Seite geladen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Step-ID, atomarer Fortschritt, Transaktionsstatus und Marker.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Reopen prüft aktuelle Werte erneut und ändert nichts vor der Bestätigung.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Beschädigte Datei führt zu sicherem Reset-Vorschlag oder manueller Prüfung.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine privaten Inhalte in Wiederaufnahme-Marker.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 65. Mehrere Benutzer und Gastkonten
+
+### Ziel und Abgrenzung
+Benutzerfortschritt und Gastdaten werden getrennt verwaltet. Ein Benutzer darf nicht den Marker oder Fortschritt eines anderen Benutzers sehen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: UID, Accounttyp, Home-Pfad und Marker-ID.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Benutzerspezifische Zustandsdatei; systemweite Vorschläge nur lesen.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+UID mismatch oder Gastmodus erzeugt Session-Only-Modell.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine fremde Konfiguration oder fremder Fortschritt wird geladen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 66. TTY-Fallback
+
+### Ziel und Abgrenzung
+TTY-Fallback ist für Bootsplash-, Greeter-, Compositor- oder Grafikfehler relevant. Daybreak selbst ist keine Bootabhängigkeit und darf nicht den Textkontext sperren.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Kernel-/Greeter-/Sessionstatus, Perihel-Fallback und Umbra-Zugang.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Textmodus erhält die normalen OS-Pfade ohne fremde Root-GUI.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Grafik- oder Greeter-Fehler führen zu älterem Kernel, abgesichertem Modus oder Recovery.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Kennwörter oder LUKS-Geheimnisse in Splash- oder UI-Logs.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 67. Abbruch und Wiederaufnahme nach Logout
+
+### Ziel und Abgrenzung
+Fenster schließen darf keine laufende Änderung verdecken. Eine echte laufende Transaktion braucht sichtbaren Status oder sichere Abbruchlogik.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Transaktions-ID, service-state und atomarer Fortschritt.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Logout pausiert oder bricht UI-Reopen ab; Backend entscheidet, ob Änderung abgeschlossen ist.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Dienst bleibt nach Logout aktiv: Der Nutzer darf Status in späterer Session prüfen.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Transaktion über fremde Sitzung oder fremden Benutzer.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 68. Offline-Fehler und Netzdiagnose
+
+### Ziel und Abgrenzung
+Offline-Diagnose unterscheidet Interface, Link, IP, Gateway, DNS und Dienst. Ein Nutzer erhält eine verständliche Ursache, nicht nur „Internet nicht verfügbar“.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: NetworkManager-Diagnose, lokale DNS-/Gateway-Tests und Dienststatus.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Nur lokale Read-only-Checks; keine externe Trackingdomain.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Timeout, Testfehler oder unbekannter Status werden separat markiert.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Host- oder Geräteinformationen versenden.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 69. Captive-Portal-Abbruch
+
+### Ziel und Abgrenzung
+Ein Portal kann unterbrochen oder vom Nutzer geschlossen werden. Der Assistent muss den Portalstatus neu prüfen und ohne falsches Grünschaf fortfahren.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Portalstatus und Browseraktion.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. No persistent credentials or network data in portal handler.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Browser abstürzt oder Portal bleibt unvollständig: Offline-Weiteroption.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine eingegebenen Portal-IDs oder Kennwörter protokollieren.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 70. Updatefehler und Abbruch
+
+### Ziel und Abgrenzung
+Ein Updatefehler darf nicht als übersprungener Schritt oder Abschluss dargestellt werden. Der Paketstatus bleibt „wartungsbedürftig“; Umbra/Apsis bieten Fortsetzung.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: APT-/dpkg-Exit-Code, Signature status und repaired-state.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Autorisiert warten, Retry oder Fix-Reparatur.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Fehler unter Stromausfall kann unvollständig bleiben; kein Rollback-Versprechen.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine APT-Logzeilen mit Zugangsdaten oder privaten Pfaden zeigen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 71. Dienstfehler und Timeouts
+
+### Ziel und Abgrenzung
+Jeder externe Dienst bekommt eigener Timeout und Abbruchstatus. Ein fehlender Dienst darf den ganzen Assistenten nicht blockieren.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: D-Bus-/Service-Health, Timeout und Retry-Schedule.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. UI fragt nach, ob wiederholen oder überspringen.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Automatische Wiederholungen sind begrenzt und sichtbar.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Telemetrie- oder DNS-Reihe als Wiederholungs-implizite Aktivität.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 72. Dateisystem- und Speicherkonflikte
+
+### Ziel und Abgrenzung
+Progressdatei oder Marker kann wegen Schreibrechten oder vollem Speicher fehlschlagen. Der Nutzer soll verstehen, ob eine Änderung nicht gespeichert wurde.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Datei-Pfadstatus, Free-Space, Permission und atomarer Write-Result.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Kein Privilegworkaround für Schreibrechte; Diagnose und Reopen.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Fehlende Schreibrechte führen zu nicht abgeschlossenem Marker.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Daten im Crashlog oder in einem öffentlichen /tmp-Pfad.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 73. Teststrategie Unit und Integration
+
+### Ziel und Abgrenzung
+Die Roadmap verlangt gezielte Tests statt schneller UI-Demos. Unit-, Integration-, Paket-, UI-, IPC- und Hardwaretest werden getrennt.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Step-logic, IPC mocks, package state and UI role tree.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Test-only mocks dürfen keine realen Dienste oder Devices verwenden.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Fehlende Testumgebung wird in der Matrix als ungeprüft bezeichnet.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Testpasswörter oder echte Access-Tokens im Repository.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 74. Systemtest auf QEMU und realer Hardware
+
+### Ziel und Abgrenzung
+QEMU kann Installer- und Recoverywege simulieren, ersetzt aber keine Hardwareakzeptanz. UEFI/BIOS, leere Disk, mehrere Disks, LUKS und Netz werden separat getestet.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Buildmanifest, Firmwaretyp, Ausgabe und Logs.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Smoke-Tests dürfen keine echte Produktionshardware oder echte Netzdienste verändern.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Fehler durch Testquellen werden dokumentiert, nicht als echte Hardwarefreiheit ausgegeben.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Geräte-Serials oder privaten Logs im öffentlichen CI-Fund.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 75. Accessibility-Test
+
+### Ziel und Abgrenzung
+DE/EN, High Contrast, Scaling, Screenreader, Keyboard und kleine Fenster werden gemeinsam getestet. Ein Orca-Test wird durch echte Testumgebung ergänzt, nicht ersetzt.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Accessibility-Tree, Fokus, Key-Sequence, Magnification, Locale and color profile.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Fokusspezifische Zustände werden aus Widgets getestet, nicht Pixelposition.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Ein Fokus oder Screenreaderlabel fehlt: Blocker vor Freigabe.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine privaten Bildschirminhalte im Test-Artifact.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 76. Security-Testmatrix
+
+### Ziel und Abgrenzung
+Security umfasst IPC, polkit, Pakete, Geräte, Netz und UI-Injection. Keine Remote- oder lokale IPC-Grenze darf als Komfortschutz missverstanden werden.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Peercred, UID, Request-ID, signature status and action preview.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Negative tests decken fremde UID, Replay, malformed request und rejected privilege ab.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Securityfinding wird reproduziert und bis zum Patch blockiert.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Keine Geheimnisse oder echten Benutzerdaten in Regressionsfällen.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 77. Telemetrie-Tests
+
+### Ziel und Abgrenzung
+Die Telemetrie-Testmatrix bestätigt „nein by default“ und jeden Consent-Zustand. Ein unbekannter oder beschädigter Consent-Wert darf nicht als erlaubt gelten.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Consent-ID, schema and network destination.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Network tests verify no outbound traffic before opt-in.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Unexpected outbound request causes test failure and privacy review.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No fake user ID or hardware identifier in test traffic.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 78. Rechtliche Dokumentation
+
+### Ziel und Abgrenzung
+Das PinkStarOS-Rechtspaket muss Support, Privacy, Lizenz, Marken und Drittkomponenten erklären. Daybreak darf keine eigene Lizenz oder AGB mit unklarer Kraft erfinden.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: MOL, Debian, Orbit, Kit, Fonts, Browser, scrcpy and scrcpy licenses.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Legal inventory is created before public stable.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+License or notice missing: distribution blocker.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No brand elements in derivatives without permission; no false affiliation.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 79. Branding und Asset-Lizenz
+
+### Ziel und Abgrenzung
+Logo, Stern, Schriftzug, Hintergründe und Brand-Tafeln unterliegen der Brandfreigabe. Die PinkStarOS-Assets dürfen nicht aus temporären Kopien als neu freigegeben betrachtet werden.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Source commit, license and origin notice.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Only verified assets are packaged; source is updated separately.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Unlicensed asset: not used; fallback uses Orbit or text.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No external fetch or hidden asset transformation.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 80. Fontlizenz und Weiterverteilung
+
+### Ziel und Abgrenzung
+Moritz Fonts stehen unter MOL 1.0, werden aber von Drittkomponenten und Verpackung separat geprüft. Statische und variable Fonts dürfen nicht zugleich installiert werden.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Font files, version, license and duplicate detection.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Fontconfig setup lists Moritz Beat and Moritz Code without duplicating standard assets.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Duplicate or license mismatch: package build fails.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No font telemetry or online font loading.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 81. Browserlizenz und Redistribution
+
+### Ziel und Abgrenzung
+Chromium, Chrome, Firefox und Tor haben unterschiedliche Security-/Weiterverteilungsfragen. Nova und Daybreak dürfen keine falsche kostenlose Lizenzversprechen machen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Browser package, source link, distribution mode and update policy.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Only verified browser package or official download path.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Redistribution blocked or offline unavailable: option marked unavailable.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+Tor configuration remains unchanged.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 82. Supportmodell und Dokumentation
+
+### Ziel und Abgrenzung
+Support umfasst Bekannte Fehler, Hardwaregrenzen, Recovery und Datenschutzhinweise. Support-Domains dürfen erst genannt werden, wenn sie eingerichtet sind.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Documentation locale, support URL status and release support window.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. No user data is collected for support automatically.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Domain missing or expired: no misleading link.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No secrets in logs exported for support.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 83. Log-Export für Support
+
+### Ziel und Abgrenzung
+Ein Diagnoseexport soll bewusst gespeichert und kontrolliert verschickt werden. Der Nutzer sieht Vorschau und kann Geheimnisse oder private Pfade entfernen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Redacted log entries, system version, state and package status.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Export only after explicit action; no automatic upload.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Export service missing or log read denied: clear error.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No passwords, SSIDs, tokens or private file names.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 84. Recovery Integration
+
+### Ziel und Abgrenzung
+Umbra, Perihel und Apsis müssen bei einem First-Run-Fehler erreichbar bleiben. Daybreak darf keinen exklusiven Rettungsweg erstellen.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Umbra status, older kernel, TTY and Recovery menu.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Link or state only; no destructive action in Daybreak.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Recovery unavailable: local diagnostic instructions and support later.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No disk or data deletion by completion action.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 85. Future Features
+
+### Ziel und Abgrenzung
+Zukünftige Features kommen erst in separaten Releases oder opt-in-UI-Seiten. Geräte-Finden, Fernzugriff, Fingerabdruck, RDP, VNC, Live-Untertitel und weitere Portale erfordern eigene Security-Reviews.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Feature-ID, privacy model and required API.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. No placeholder promise or hidden default.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Dependency missing: clearly excluded or future.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No telemetry or account requirement.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 86. Parallax Erweiterungen
+
+### Ziel und Abgrenzung
+Später können Webcam, Anrufe, SMS, Eingabeteilung und Dateitransfer hinzukommen. Jedes Feature erhält eigene Berechtigungen und Abbruch.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Android API, lock state and remote input portal.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Feature only after security, Android permissions and Orbit portal tests.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Lock or disconnect cancels input immediately.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No protected screen or banking data capture.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 87. Umbra-Snapshots und Backups
+
+### Ziel und Abgrenzung
+Snapshots können optional und später hinzugefügt werden. Der Umfang von `/home`, `/boot`, ESP und Systemdaten muss erklärt werden.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Snapshot backend, storage and encryption status.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. No automatic snapshot claim or destructive rollback.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Restore or snapshot unavailable: status transparent.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No backup upload by default.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 88. Zenit Hardwareerkennung
+
+### Ziel und Abgrenzung
+Zenit kann Treiber-, Firmware- und Geräteempfehlungen in einer separaten Seite zeigen. NVIDIA, WLAN, Sensoren und Firmware brauchen ausdrückliche Zustimmung.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Trusted packages, hardware ID and restart flag.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. No proprietary driver or firmware without preview and authorization.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Unsupported device or MOK/Secure-Boot conflict: block and explain.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No serial number or device fingerprint sent externally.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 89. Releasekanäle
+
+### Ziel und Abgrenzung
+Stable, testing und nightly werden in Paketquellen getrennt. Daybreak darf keinen Kanalwechsel anbieten, solange Pinning und Signatur nicht geprüft sind.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: APT origins, signed-by key and channel metadata.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. No untrusted source or GitHub binary updater.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Channel unavailable: no implicit stable upgrade.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No private source configuration exposure.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 90. Debian 14 Migration
+
+### Ziel und Abgrenzung
+Die Debian-14-Migration kommt erst nach stabiler Veröffentlichung und eigener Abnahme. Daybreak darf keine Migration als täglichen Update-Button anbieten.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Release version, source migration, backup and preflight status.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Separate Apsis releaseupgrade function only.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Preflight failure or missing backup: migration blocked.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No source rewriting or silent replacement.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 91. Software-Store ausgeschlossen
+
+### Ziel und Abgrenzung
+PinkStarOS enthält nach Roadmap keinen Software-Store. Browserauswahl oder App-Installation darf nicht als Store katalogisiert werden.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: APT, local `.deb` and browser download as separate mechanisms.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. No app catalog or paid dependency.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Missing package: external official download may be offered without claiming availability.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No tracking of user software choices.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 92. Releasebedingungen für Stable
+
+### Ziel und Abgrenzung
+Stable verlangt reproduzierbaren Build, Signaturen, Lizenz, Security, Hardwarematrix und Dokumentation. Daybreak darf erst als Stable Bestandteil gelten, wenn die Abnahme erfüllt ist.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Test logs, manifest, license inventory and security findings.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. No checkbox closed without commit and environment evidence.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Known issue or unknown hardware must be stated.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No false compatibility promise.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 93. Nicht implementierte Behauptungen
+
+### Ziel und Abgrenzung
+Die Dokumentation unterscheidet Plan, Vorbereitung, implementierter aber ungeprüfter Code und abgenommenen Code. Keine Roadmap-Zeile wird als aktuelle Featurefunktion interpretiert.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Status vocabulary and evidence type.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Any UI text must use the real feature status.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Unknown state maps to „nicht verfügbar“ or „ungeprüft“.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No documentation-only implementation claim.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 94. Abschlussdefinition
+
+### Ziel und Abgrenzung
+Ein Abschluss ist erfolgreich, wenn der Nutzer den gesamten Ablauf abgeschlossen hat und der Marker atomar gespeichert wurde. Nicht jeder Schritt muss Pflicht sein; die Zusammenfassung muss übersprungene und fehlgeschlagene Schritte markieren.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Marker owner, completion status, summary state and OS version.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Marker only after write confirmation.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Write failure or pending privileged action prevents completed marker.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No private content in completion state.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 95. Zusammenfassung und Reopen
+
+### Ziel und Abgrenzung
+Die Zusammenfassung zeigt angewandte, übersprungene, fehlgeschlagene und nicht verfügbare Schritte. Der Nutzer kann Seitenteile erneut öffnen oder in Orbit-Einstellungen wechseln.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Step summary and settings link list.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Reopen preserves decisions and validates current values.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Unknown old value never overwrites a new setting silently.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No cross-user summary or account list.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
+
+## 96. Finale Abnahme und Dokumentationspflege
+
+### Ziel und Abgrenzung
+Die Abnahme ist eine wiederholbare Matrix mit Commit, Ergebnis und Umgebung. Diese Dokumentation soll nach jeder Produktentscheidung aktualisiert werden.
+
+Das Szenario wird in dieser Dokumentation nicht als vorhandene Daybreak-Funktion, sondern als Freigabeziel behandelt. Ein Häkchen in der Roadmap ist erst dann relevant, wenn eine reproduzierbare Implementierung, ein Commit und ein Testprotokoll existieren. Das Ziel darf keine Abhängigkeit von MoritzLabs, einem MoritzLabs-Konto oder einer Cloud verlangen. Wenn ein Dienst fehlt, muss der lokale Ablauf weitergehen. Die Änderung darf nur der authentifizierten Benutzersitzung gehören oder über eine ausdrücklich autorisierte Systemänderung erfolgen.
+
+### Daten und Quellen
+Relevante Daten sind: Source roadmap, commit, tests and license inventory.
+
+Datenquellen sollen auf Bedarf begrenzt und validiert sein. Eine Eingabe wird nicht einfach als Shell-Argument, Dateipfad oder SQL-Wert verwendet. Ein vorhandener Systemwert wird mit einer aktuellen Schnittstelle abgefragt. Ein Vorschlagswert wird nur als Vorschlag markiert. Der Benutzer muss zwischen Vorschlag, bereits gesetztem Wert und neuer Auswahl unterscheiden können. Unbekannte Felder werden ignoriert oder sicher abgelehnt, nicht in einen impliziten Standard umgewandelt. Eine versionierte API darf fehlende Felder tolerieren, aber nicht als Zustimmung interpretieren.
+
+### Geplanter Benutzerfluss
+Der Nutzer sieht zuerst eine verständliche Überschrift, einen Status und eine Möglichkeit, weiterzumachen oder zu überspringen. Anschließend werden nur notwendige Auswahloptionen angeboten. Changes to implementation must update this plan and status vocabulary.
+
+Der primäre Knopf darf keine unerwartete Privilegaktion auslösen. Ein Zusatzdialog kann eine Vorschau und eine klare Autorisierung zeigen. Die UI kann „Weiter“ erst aktivieren, wenn Eingaben syntaktisch und semantisch gültig sind. Bei einem erfolgreichen Ergebnis erhält der Nutzer eine verständliche Bestätigung und einen Status für die Zusammenfassung. Bei einem Übersprung erhält er keine positive Erfolgsmeldung, sondern „Nicht geändert“ oder „Nicht eingerichtet“. Bei einem Fehler erhält er eine Ursache auf Nutzerebene und einen kontrollierten Weg zu Wiederholen, Überspringen oder späterem Reopen.
+
+### Fehlerfälle und Wiederherstellung
+Unknowns remain unknown, no checkbox is closed without evidence.
+
+Eine Wiederholung darf keine alte Eingabe erneut benutzen, wenn sich die Systemlage geändert hat. Vor jeder erneuten Änderung wird der aktuelle Ist-Zustand überprüft. Wenn ein Dienst zwischen Vorschau und Commit verändert wurde, muss die Aktion neu validiert werden. Ein Timeout darf keinen Abschluss markieren. Ein Prozessabbruch darf keinen Marker löschen und keine Teiländerung als abgeschlossene Transaktion anzeigen. Ein Reparaturweg darf erst nach expliziter Vorschau starten. Die UI soll „Später fortsetzen“ anbieten, wenn der Fehler nachvollziehbar ist.
+
+### Datenschutz, Telemetrie und IPC
+No private data or secrets in documentation commits.
+
+IP-Metadaten, SSID-Marken, Gerätebezeichnungen und Paketstatus werden nicht ungefragt gesammelt. Eine spätere Telemetrieoption benötigt ein separates, prüfbares Schema und eine sichtbare Einwilligung. Ohne Einwilligung ist der Standard „aus“. Der Assistent darf keine Accountkennung oder Hardwarefingerabdrücke für diese Seite erzeugen. IPC-Nachrichten werden auf minimale Felder begrenzt. Beim Loggen werden Fehlercodes, nicht private Werte gespeichert. Ein Supportexport ist ausdrücklich sichtbar und muss vom Nutzer bestätigt werden.
+
+### Orbit-UI-Verhalten
+Die Seite soll vorhandene Orbit-Widgets und Theme-Tokens verwenden, sobald Orbit und Orbit Kit geprüft und freigegeben sind. Der konkrete Orbit-Kit-Zustand darf nicht als Implementiertstatus ausgegeben werden. Bis zur Freigabe soll ein Fallback keine fremde Design-Sprache oder eine neue Widgetbibliothek hinzufügen. Die Seite unterstützt Tab-Reihenfolge, Fokusring, hohe Kontraste, 200-Prozent-Skalierung, kleine Fenster und Screenreader-Rollen. Farbwerte dienen nur als zusätzliche Information; Text und Symbol tragen die Bedeutung.
+
+Das Fenster darf in deutscher und englischer Übersetzung nicht überlaufen. Lange Texte werden umgebrochen und Scrollbereiche bleiben per Tastatur erreichbar. Ein Dialog erhält Fokus, eine Live-Meldung kann Status ankündigen, und beim Schließen kehrt der Fokus zum Auslöser zurück. ESC darf eine unsichere Aktion nicht bestätigen. Ein Countdown für Anzeigeänderungen wird textlich angekündigt und kann per Tastatur bestätigt oder abgebrochen werden.
+
+### Abnahmekriterien
+- Deutscher und englischer Text sind vollständig und verständlich.
+- Die Seite lässt sich bei kleiner Fenstergröße und hoher Skalierung bedienen.
+- Der vollständige Weg funktioniert mit Tastatur und ist für einen Screenreader sinnvoll.
+- Status, Vorschau, Übersprung und Fehler werden visuell und semantisch unterschieden.
+- Keine Pflichtbindung an Konto, Cloud, Telemetrie oder externen Dienst entsteht.
+- Keine Privilegänderung erfolgt ohne Validierung und Autorisierung.
+- Wiederholung nach Unterbrechung erzeugt keinen doppelten oder widersprüchlichen Wert.
+- Der Fortschritt wird atomar gespeichert und der Marker erst nach tatsächlichem Abschluss gesetzt.
+- Fehlende Komponenten werden als nicht verfügbar oder ungeprüft dargestellt.
+- Kein echtes Produkt- oder Nutzerdatum wird in automatisierten Tests verwendet.
+
+### Testfälle
+Ein isolierter Unit-Test prüft Eingabevalidierung und Zustandsübergang. Ein Integrationstest prüft die echte oder gemockte Schnittstelle. Ein UI-Test prüft Fokus, Rollen, Layout und Tastatur. Ein negativer Test prüft Timeout, fehlende Berechtigung, abgelehnte Autorisierung und beschädigte Daten. Ein Offline-Test prüft, dass die Seite ohne externe Verbindung funktioniert oder sauber deaktiviert wird. Ein lokaler Kapitänstest darf keine echte Datenträgerpartition, keinen echten Root-Paketprozess oder einen realen Geräte-Firmwarezugriff ausführen. Der Reprotest muss Commit, Toolchain, Environment und Ergebnis protokollieren.
+
+### Dokumentationsstatus
+Der Status dieser Seite ist „geplant“, wenn keine Implementierung vorhanden ist. Eine spätere Implementierung darf erst auf „implementiert/ungeprüft“ wechseln, wenn Source, Build und Unit-/Integrationstest existieren. „Abgenommen“ verlangt reale oder reproduzierbare Testumgebungen gemäß der Roadmap. Ein Dokumentfehler oder unklarer Status darf keine Implementationsbehauptung erzeugen. Änderungen am Feature sollen in Code, Tests, User-Dokumentation und dieser Roadmap nachvollziehbar sein.
+
