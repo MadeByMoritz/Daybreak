@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Daybreak
-GenericName=PinkStarOS Welcome
-GenericName[de]=Willkommen bei PinkStarOS
+Name=DayBreak
+GenericName=Initial setup
+GenericName[de]=Ersteinrichtung
 Comment=Set up your panel, displays and devices
 Comment[de]=Leiste, Bildschirme und Geräte einrichten
 Exec=daybreak

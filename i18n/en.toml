@@ -59,3 +59,7 @@
 "Zurück" = "Back"
 "Fertig" = "Finish"
 "Weiter" = "Next"
+"Ersteinrichtung" = "Initial setup"
+"Ersteinrichtung · Vorschau" = "Initial setup · Preview"
+"Sprache" = "Language"
+"Prüfe desktop.toml in Orbit Settings. Die Datei blieb unverändert." = "Check desktop.toml in Orbit Settings. The file was left unchanged."

@@ -7,6 +7,7 @@ trap 'rm -rf "$stage"' EXIT
 arch=$(dpkg --print-architecture)
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
 install -Dm755 target/release/daybreak "$stage/usr/bin/daybreak"
+install -Dm644 packaging/daybreak-first-run.desktop "$stage/etc/xdg/autostart/daybreak-first-run.desktop"
 install -Dm644 packaging/org.pinkstaros.Daybreak.desktop "$stage/usr/share/applications/org.pinkstaros.Daybreak.desktop"
 install -Dm644 SETUP.md "$stage/usr/share/doc/daybreak/SETUP.md"
 mkdir -p "$stage/DEBIAN"

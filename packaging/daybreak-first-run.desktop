@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DayBreak
+GenericName=Initial setup
+GenericName[de]=Ersteinrichtung
+Exec=/usr/bin/daybreak --first-run
+TryExec=/usr/bin/daybreak
+OnlyShowIn=PinkStarOS;
+Terminal=false

@@ -1,10 +1,11 @@
+mod logo;
 use orbit_i18n::{tr, Language};
 use orbit_kit::{
     geom::{Insets, Size},
     layout::{CrossAlign, Flex, Grid, Spacer, Surface},
     painter::Align,
     wayland::{self, WindowDesc},
-    widgets::{Button, ButtonKind, ComboBox, Image, Label, LabelStyle, ScrollArea, Switch},
+    widgets::{Button, ButtonKind, ComboBox, Label, LabelStyle, ScrollArea, Separator, Switch},
     Action, ActionKind, App, WidgetId,
 };
 use orbit_settings::{DesktopSettings, Panel, PanelPosition, Store};
@@ -12,6 +13,7 @@ use std::{env, fs, io, path::PathBuf, process::Command};
 
 #[derive(Clone, Copy)]
 enum Cmd {
+    Language,
     Next,
     Back,
     Skip,
@@ -26,7 +28,7 @@ struct Wizard {
     lang: Option<Language>,
     panel: Panel,
     links: Vec<(WidgetId, Cmd)>,
-    error: bool,
+    error: Option<&'static str>,
 }
 const LAST: usize = 5;
 fn state_path() -> Option<PathBuf> {
@@ -56,6 +58,16 @@ fn space(app: &mut App, parent: WidgetId) {
     let id = app.add_child(parent, Spacer::flexible());
     app.update_props(id, |p| p.flex = 1.);
 }
+fn save_panel(store: &Store, edit: impl FnOnce(&mut Panel)) -> io::Result<Panel> {
+    let loaded = store.load::<DesktopSettings>();
+    if !loaded.warnings.is_empty() {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "desktop.toml"));
+    }
+    let mut desktop = loaded.value;
+    edit(&mut desktop.panel);
+    store.save(&desktop)?;
+    Ok(desktop.panel)
+}
 impl Wizard {
     fn draw(&mut self, app: &mut App) {
         self.links.clear();
@@ -69,21 +81,26 @@ impl Wizard {
                 .surface(Surface::Window),
         );
         app.set_root(root);
-        let top = app.add_child(root, Flex::row().cross(CrossAlign::Center));
+        let top = app.add_child(root, Flex::row().spacing(10.).cross(CrossAlign::Center));
         app.add_child(
             top,
             Label::new(if self.demo {
-                "Daybreak · Demo"
+                tr("Ersteinrichtung · Vorschau")
             } else {
-                "Daybreak"
+                tr("Ersteinrichtung")
             })
             .style(LabelStyle::Bold),
         );
         space(app, top);
-        app.add_child(
-            top,
-            Label::new(&format!("{} / {}", self.page + 1, LAST + 1)).style(LabelStyle::Dim),
-        );
+        app.add_child(top, Label::new(tr("Sprache")));
+        self.links.push((
+            app.add_child(
+                top,
+                ComboBox::new(&["Deutsch", "English"])
+                    .selected(usize::from(orbit_i18n::language() == Language::English)),
+            ),
+            Cmd::Language,
+        ));
         let scroll = app.add_child(root, ScrollArea::vertical());
         app.update_props(scroll, |p| p.flex = 1.);
         let body = app.add_child(scroll, Flex::column().spacing(14.).padding(Insets::all(8.)));
@@ -96,13 +113,7 @@ impl Wizard {
  _=>(tr("Zum Abschluss"),tr("Hier findest du weitere Einstellungen. Mit „Fertig“ schließt du die Einrichtung."))
  };
         if self.page == 0 {
-            let hero = app.add_child(
-                body,
-                Flex::column()
-                    .cross(CrossAlign::Center)
-                    .padding(Insets::all(18.)),
-            );
-            app.add_child(hero, Image::icon("pinkstaros-logo", 190.));
+            app.add_child(body, logo::Logo::new());
         }
         let align = if self.page == 0 {
             Align::Center
@@ -209,9 +220,10 @@ impl Wizard {
                     .push((app.add_child(grid, Button::new(label)), Cmd::Open(key)));
             }
         }
-        if self.error {
-            app.add_child(root,Label::paragraph(tr("Vorgang fehlgeschlagen. Prüfe Orbit Settings und die Schreibrechte im Benutzerordner.")));
+        if let Some(message) = self.error {
+            app.add_child(root, Label::paragraph(message));
         }
+        app.add_child(root, Separator::horizontal());
         let foot = app.add_child(root, Flex::row().spacing(12.));
         let (label, cmd) = if self.page == 0 {
             (tr("Überspringen"), Cmd::Skip)
@@ -237,9 +249,7 @@ impl Wizard {
         if self.demo {
             f(&mut self.panel)
         } else {
-            self.panel = Store::from_env()
-                .update::<DesktopSettings>(|d| f(&mut d.panel))?
-                .panel;
+            self.panel = save_panel(&Store::from_env(), f)?;
         }
         Ok(())
     }
@@ -248,6 +258,15 @@ impl Wizard {
             return Ok(false);
         };
         match (cmd, a.kind) {
+            (Cmd::Language, ActionKind::Selected(Some(i))) => {
+                let lang = if i == 1 {
+                    Language::English
+                } else {
+                    Language::German
+                };
+                self.lang = Some(lang);
+                orbit_i18n::set_language(lang);
+            }
             (Cmd::Skip, ActionKind::Clicked) | (Cmd::Next, ActionKind::Clicked)
                 if matches!(cmd, Cmd::Skip) || self.page == LAST =>
             {
@@ -263,7 +282,12 @@ impl Wizard {
                     self.page + 1
                 };
                 if !self.demo {
-                    save(&n.to_string())?;
+                    if !state_path()
+                        .and_then(|p| fs::read_to_string(p).ok())
+                        .is_some_and(|s| resume(&s).is_none())
+                    {
+                        save(&n.to_string())?;
+                    }
                     self.panel = Store::from_env().load::<DesktopSettings>().value.panel;
                 }
                 self.page = n;
@@ -338,12 +362,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         lang,
         panel: store.load::<DesktopSettings>().value.panel,
         links: vec![],
-        error: false,
+        error: None,
     };
     wayland::run(move |rt| {
         orbit_look::follow(rt, |t| t)?;
         let w = rt.open_window(
-            WindowDesc::toplevel("Daybreak", "org.pinkstaros.Daybreak", Size::new(740., 560.)),
+            WindowDesc::toplevel(
+                tr("Ersteinrichtung"),
+                "org.pinkstaros.Daybreak",
+                Size::new(740., 560.),
+            ),
             |app| wiz.draw(app),
         )?;
         let shared = std::rc::Rc::new(std::cell::RefCell::new(wiz));
@@ -356,13 +384,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                     let mut wiz = state.borrow_mut();
                     let old = orbit_i18n::language();
-                    if lang.is_none() {
+                    if wiz.lang.is_none() {
                         orbit_settings::language::apply(&store);
                     }
                     let panel = store.load::<DesktopSettings>().value.panel;
                     let changed = wiz.page == 2 && panel != wiz.panel;
                     wiz.panel = panel;
                     if changed || old != orbit_i18n::language() {
+                        rt.set_title(w, tr("Ersteinrichtung"));
                         if let Some(app) = rt.ui(w) {
                             wiz.draw(app)
                         }
@@ -372,20 +401,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         rt.on_action(w, move |rt, a| {
             let mut wiz = shared.borrow_mut();
+            let old_lang = orbit_i18n::language();
             let old = (wiz.page, wiz.error);
             match wiz.handle(a) {
                 Ok(true) => {
                     rt.quit();
                     return;
                 }
-                Ok(false) => wiz.error = false,
+                Ok(false) => wiz.error = None,
                 Err(e) => {
                     eprintln!("Daybreak: {e}");
                     wiz.panel = Store::from_env().load::<DesktopSettings>().value.panel;
-                    wiz.error = true
+                    wiz.error = Some(if e.kind()==io::ErrorKind::InvalidData {tr("Prüfe desktop.toml in Orbit Settings. Die Datei blieb unverändert.")}else{tr("Vorgang fehlgeschlagen. Prüfe Orbit Settings und die Schreibrechte im Benutzerordner.")})
                 }
             }
-            if old == (wiz.page, wiz.error) && !wiz.error {
+            if old_lang != orbit_i18n::language() {
+                rt.set_title(w, tr("Ersteinrichtung"));
+            } else if old == (wiz.page, wiz.error) && wiz.error.is_none() {
                 return;
             }
             if let Some(app) = rt.ui(w) {
@@ -418,4 +450,20 @@ mod tests {
             include_str!("../i18n/en.toml"),
         );
     }
+}
+#[test]
+fn protect_existing_preferences() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::new(dir.path());
+    let file = store.path::<DesktopSettings>();
+    let original = "version = 2\n[panel]\nheight = 48\ncustom_test = \"keep\"\n";
+    fs::write(&file, original).unwrap();
+    assert!(save_panel(&store, |p| p.height = 32).is_err());
+    assert_eq!(fs::read_to_string(&file).unwrap(), original);
+    fs::remove_file(&file).unwrap();
+    save_panel(&store, |p| p.height = 48).unwrap();
+    save_panel(&store, |p| p.clock_seconds = true).unwrap();
+    let p = store.load::<DesktopSettings>().value.panel;
+    assert!(p.clock_seconds);
+    assert_eq!(p.height, 48);
 }
