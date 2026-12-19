@@ -1,3 +1,5 @@
+> **Umsetzung 0.1.0** · [Bedienung, Grenzen und Build](SETUP.md). Die folgende Spezifikation dokumentiert den Planungsstand vor der Implementierung.
+
 # Daybreak — Ausführliche Produkt-, Sicherheits- und Implementierungsdokumentation
 
 **Dokumentstatus:** Spezifikation und Ist-Zustandsanalyse  
