@@ -1,4 +1,4 @@
-> **Umsetzung 0.3.0** · [Bedienung, Grenzen und Build](SETUP.md). Die folgende Spezifikation dokumentiert den Planungsstand vor der Implementierung.
+> **Umsetzung 1.0.0** · [Bedienung, Grenzen und Build](SETUP.md). Die folgende Spezifikation dokumentiert den Planungsstand vor der Implementierung.
 
 # Daybreak — Ausführliche Produkt-, Sicherheits- und Implementierungsdokumentation
 

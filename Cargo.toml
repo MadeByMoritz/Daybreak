@@ -1,6 +1,6 @@
 [package]
 name = "daybreak"
-version = "0.3.0"
+version = "1.0.0"
 edition = "2021"
 rust-version = "1.100"
 publish = false

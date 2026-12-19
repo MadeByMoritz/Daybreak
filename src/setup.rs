@@ -189,7 +189,6 @@ struct Shell {
 type Shared = Rc<RefCell<Shell>>;
 impl Shell {
     fn show_chrome(&mut self, rt: &mut Runtime) {
-        rt.set_title(self.window, tr("Ersteinrichtung"));
         if let Some(app) = rt.ui(self.window) {
             self.content = None;
             self.ids = chrome(
@@ -535,11 +534,8 @@ pub fn open(
     let desktop = backend.files.load::<DesktopSettings>();
     rt.set_theme(look(&desktop, &backend));
     let mut ids = None;
-    let mut desc = WindowDesc::toplevel(
-        tr("Ersteinrichtung"),
-        "org.pinkstaros.Daybreak",
-        Size::new(860., 630.),
-    );
+    let mut desc =
+        WindowDesc::toplevel("DayBreak", "org.pinkstaros.Daybreak", Size::new(860., 630.));
     desc.min_size = Some(Size::new(560., 360.));
     let window = rt.open_window(desc, |app| {
         ids = Some(chrome(app, step, 0, backend.is_demo()))
