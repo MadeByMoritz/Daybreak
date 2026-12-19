@@ -1,6 +1,6 @@
-# DayBreak 1.0.0 für Orbit DE 1.1.4
+# DayBreak 1.0.1 für Orbit DE 1.1.4
 
-Die Ersteinrichtung startet über den Menüeintrag DayBreak oder mit `daybreak`. Auf der Startseite lässt sich die Einrichtung überspringen. „Weiter“ führt über Aussehen, Leiste, Bildschirme und Geräte zu den übrigen Systemeinstellungen.
+Die Ersteinrichtung startet über den Menüeintrag Ersteinrichtung (DayBreak) oder mit `daybreak`. Auf der Startseite lässt sich die Einrichtung überspringen. „Weiter“ führt über Aussehen, Leiste, Bildschirme und Geräte zu den übrigen Systemeinstellungen.
 
 Die Leiste ändert sich sofort im aktuellen Benutzerkonto. Zurück und Schließen behalten diese Änderungen bei. Alle 23 Orbit-Bereiche laufen im selben Fenster. Über „Bereich“ wechselst du innerhalb eines Schrittes die Seite. „Weiter“ und „Zurück“ wechseln die Schritte. Die erste Seite begrüßt dich, die letzte erklärt, wie du DayBreak später erneut starten kannst. Für Hardwareberichte benötigt die Zenit-Seite zusätzlich Zenit.
 

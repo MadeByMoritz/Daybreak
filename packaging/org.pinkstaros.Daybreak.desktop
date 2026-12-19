@@ -1,6 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=DayBreak
+Name=Initial setup
+Name[de]=Ersteinrichtung
 GenericName=Initial setup
 GenericName[de]=Ersteinrichtung
 Comment=Set up your panel, displays and devices
@@ -9,3 +10,4 @@ Exec=daybreak
 Icon=pinkstaros-logo
 Terminal=false
 Categories=Settings;DesktopSettings;
+Keywords=DayBreak;Setup;Ersteinrichtung;

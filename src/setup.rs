@@ -69,7 +69,7 @@ impl Page for Bookend {
     fn build(&mut self, b: &mut Builder<'_>, page: WidgetId, _: &mut Ctx<'_>) {
         b.add(page, logo::Logo::new());
         let (title, desc) = if self.0 {
-            (tr("Dein Desktop ist bereit"),tr("Du kannst die Einrichtung jederzeit erneut ausführen. Öffne dazu DayBreak im Startmenü."))
+            (tr("Dein Desktop ist bereit"),tr("Du kannst die Einrichtung jederzeit erneut ausführen. Öffne dazu „Ersteinrichtung“ (DayBreak) im Startmenü."))
         } else {
             (tr("Willkommen bei PinkStarOS"),tr("Vielen Dank, dass du PinkStarOS installiert hast! Hier kannst du deinen Desktop einrichten."))
         };

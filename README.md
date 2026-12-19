@@ -20,7 +20,7 @@ Bei der nächsten Orbit-Anmeldung begrüßt DayBreak jedes Konto, das die Einric
 - Ordne Monitore an und prüfe Auflösung und Bildwiederholrate.
 - Richte Tastatur, Touchpad, Ton und Netzwerk ein. Für Treiber und Firmware steht die Integration mit [Zenit](https://github.com/MadeByMoritz/Zenit) bereit.
 
-Änderungen an der Leiste gelten sofort. Wenn du das Fenster schließt, setzt DayBreak einen offenen Durchlauf bei der nächsten Anmeldung fort. **Fertig** und **Überspringen** beenden den automatischen Start für dein Konto. Über **DayBreak** im Startmenü kannst du die Einrichtung jederzeit wiederholen.
+Änderungen an der Leiste gelten sofort. Wenn du das Fenster schließt, setzt DayBreak einen offenen Durchlauf bei der nächsten Anmeldung fort. **Fertig** und **Überspringen** beenden den automatischen Start für dein Konto. Über **Ersteinrichtung** (DayBreak) im Startmenü kannst du die Einrichtung jederzeit wiederholen.
 
 ## Installation
 
