@@ -18,7 +18,7 @@ Architecture: $arch
 Section: x11
 Priority: optional
 Maintainer: PinkStarOS <noreply@users.noreply.github.com>
-Depends: orbit-settings (>= 1.1.4), orbit-theme-icons, libc6 (>= 2.41), libgcc-s1, libxkbcommon0
+Depends: orbit-settings (>= 1.1.4), orbit-theme-icons, libc6 (>= 2.41), libgcc-s1, libxkbcommon0, libpam0g, libcrypt1, pkexec
 Suggests: zenit (>= 1.1)
 Description: Welcome and desktop setup for PinkStarOS Orbit
 CONTROL
