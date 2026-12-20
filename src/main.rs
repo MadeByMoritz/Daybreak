@@ -31,6 +31,9 @@ fn resume(status: &str) -> Option<usize> {
     }
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    orbit_i18n::add_catalog(include_str!("../i18n/en.toml"));
+    let store = Store::from_env();
+    orbit_settings::language::apply(&store);
     let mut args = env::args().skip(1);
     let (mut demo, mut first, mut lang) = (false, false, None);
     while let Some(arg) = args.next() {
@@ -45,6 +48,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 })
             }
             "--help" => {
+                if let Some(l) = lang {
+                    orbit_i18n::set_language(l);
+                }
+                println!("{}", orbit_i18n::tr("Ersteinrichtung für PinkStarOS"));
                 println!("daybreak [--first-run] [--demo] [--lang de|en]");
                 return Ok(());
             }
@@ -58,9 +65,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             page = n;
         }
     }
-    orbit_i18n::add_catalog(include_str!("../i18n/en.toml"));
-    let store = Store::from_env();
-    orbit_settings::language::apply(&store);
     if let Some(l) = lang {
         orbit_i18n::set_language(l);
     }

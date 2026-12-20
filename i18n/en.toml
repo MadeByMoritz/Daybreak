@@ -17,3 +17,6 @@
 "Weiter" = "Next"
 "Fortschritt konnte nicht gespeichert werden." = "Could not save your progress."
 "Prüfe desktop.toml. Die Datei blieb unverändert." = "Check desktop.toml. The file was left unchanged."
+
+"Sprache konnte nicht gespeichert werden." = "Could not save language."
+"Ersteinrichtung für PinkStarOS" = "Initial setup for PinkStarOS"

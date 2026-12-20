@@ -366,6 +366,24 @@ impl Shell {
         let id = action.source;
         if id == self.ids.lang {
             if let ActionKind::Selected(Some(i)) = action.kind {
+                if self
+                    .backend
+                    .files
+                    .update::<DesktopSettings>(|desktop| {
+                        desktop.locale.language = if i == 1 {
+                            orbit_settings::Language::En
+                        } else {
+                            orbit_settings::Language::De
+                        };
+                    })
+                    .is_err()
+                {
+                    self.show_chrome(rt);
+                    let fx = self.build_page(rt);
+                    self.settle(rt, me, fx);
+                    self.show_note(rt, me, tr("Sprache konnte nicht gespeichert werden."));
+                    return;
+                }
                 self.language = Some(if i == 1 {
                     Language::English
                 } else {
