@@ -1,4 +1,4 @@
-# DayBreak 1.0.3 für Orbit DE 1.2.0
+# DayBreak 1.0.4 für Orbit DE 1.2.0
 
 Die Ersteinrichtung startet über den Menüeintrag Ersteinrichtung (DayBreak) oder mit `daybreak`. Auf der Startseite lässt sich die Einrichtung überspringen. „Weiter“ führt über Aussehen, Leiste, Bildschirme und Geräte zu den übrigen Systemeinstellungen.
 

@@ -9,7 +9,7 @@
 
 DayBreak ist die Ersteinrichtung für [PinkStarOS](https://github.com/MadeByMoritz/PinkStarOS). Vom ersten Hintergrundbild bis zum zweiten Monitor richtest du deinen Desktop in einem Fenster ein. DayBreak verwendet Orbit Kit und bindet alle 23 Einstellungsbereiche von Orbit direkt ein.
 
-[Version 1.0.3 herunterladen](https://github.com/MadeByMoritz/Daybreak/releases/tag/v1.0.3) · [Bedienung und Build](SETUP.md) · [Orbit](https://github.com/MadeByMoritz/orbit)
+[Version 1.0.4 herunterladen](https://github.com/MadeByMoritz/Daybreak/releases/tag/v1.0.4) · [Bedienung und Build](SETUP.md) · [Orbit](https://github.com/MadeByMoritz/orbit)
 
 ## Beim ersten Start
 
@@ -27,7 +27,7 @@ Bei der nächsten Orbit-Anmeldung begrüßt DayBreak jedes Konto, das die Einric
 Du benötigst Debian 13 für amd64 mit Orbit ab 1.2.0. Lade das Debian-Paket und `SHA256SUMS` aus demselben Release herunter. Führe im Download-Ordner Folgendes aus.
 
 ```sh
-sha256sum -c SHA256SUMS && sudo apt install "$PWD/daybreak_1.0.3_amd64.deb"
+sha256sum -c SHA256SUMS && sudo apt install "$PWD/daybreak_1.0.4_amd64.deb"
 ```
 
 ## Vorschau ohne Speichern
@@ -41,4 +41,4 @@ Die Vorschau verwendet simulierte Geräte. Mit `daybreak` startest du die Einric
 
 ## Lizenz
 
-[Moritz Open License 1.0](LICENSE)
+[Moritz Open License 1.0](LICENSE). Die Lizenzen der eingebundenen Bibliotheken stehen in [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES) und im Paket unter `/usr/share/doc/daybreak/`.

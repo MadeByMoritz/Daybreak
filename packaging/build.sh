@@ -12,6 +12,8 @@ install -Dm644 packaging/daybreak-first-run.desktop "$stage/etc/xdg/autostart/da
 install -Dm644 packaging/org.pinkstaros.Daybreak.desktop "$stage/usr/share/applications/org.pinkstaros.Daybreak.desktop"
 install -Dm644 SETUP.md "$stage/usr/share/doc/daybreak/SETUP.md"
 install -Dm644 LICENSE "$stage/usr/share/doc/daybreak/copyright"
+install -Dm644 THIRD-PARTY-LICENSES "$stage/usr/share/doc/daybreak/THIRD-PARTY-LICENSES"
+gzip -9n "$stage/usr/share/doc/daybreak/THIRD-PARTY-LICENSES"
 printf 'daybreak (%s) stable; urgency=medium\n\n  * Release %s, see https://github.com/MadeByMoritz/Daybreak/releases\n\n -- PinkStarOS <noreply@users.noreply.github.com>  %s\n' \
     "$version" "$version" "$(date -R -u -d "@${SOURCE_DATE_EPOCH:-$(date +%s)}")" |
     gzip -9n > "$stage/usr/share/doc/daybreak/changelog.gz"
