@@ -213,7 +213,7 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
 name = "daybreak"
-version = "1.0.2"
+version = "1.0.3"
 dependencies = [
  "orbit-i18n",
  "orbit-kit",
@@ -741,8 +741,8 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "orbit-admin"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "orbit-cli",
  "rustix",
@@ -750,8 +750,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-auth"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "libc",
  "serde",
@@ -763,8 +763,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-automount"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "orbit-cli",
  "orbit-files",
@@ -781,13 +781,13 @@ dependencies = [
 
 [[package]]
 name = "orbit-cli"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 
 [[package]]
 name = "orbit-files"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "image",
  "libc",
@@ -800,8 +800,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-i18n"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "toml",
  "tracing",
@@ -809,8 +809,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-ipc"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "orbit-cli",
  "orbit-i18n",
@@ -820,8 +820,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-kit"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "cosmic-text",
  "orbit-i18n",
@@ -834,8 +834,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-look"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "orbit-kit",
  "orbit-settings",
@@ -844,8 +844,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-netd"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "orbit-cli",
  "rustix",
@@ -859,8 +859,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-notes"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "tracing",
  "zbus",
@@ -868,8 +868,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-picker"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "futures-util",
  "orbit-xdg",
@@ -879,8 +879,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-settings"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "image",
  "orbit-i18n",
@@ -895,8 +895,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-settings-app"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "futures-util",
  "image",
@@ -929,8 +929,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-system"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "futures-util",
  "orbit-netd",
@@ -945,8 +945,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-timezone"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "orbit-cli",
  "orbit-i18n",
@@ -960,8 +960,8 @@ dependencies = [
 
 [[package]]
 name = "orbit-xdg"
-version = "1.1.4"
-source = "git+https://github.com/MadeByMoritz/orbit.git?rev=e50044711cd62841f06d79b721a664e6a6abd5ca#e50044711cd62841f06d79b721a664e6a6abd5ca"
+version = "1.2.0"
+source = "git+https://github.com/MadeByMoritz/orbit.git?rev=89fb5cf77011db7ded6adb53c543884062e46195#89fb5cf77011db7ded6adb53c543884062e46195"
 dependencies = [
  "serde",
  "serde_json",

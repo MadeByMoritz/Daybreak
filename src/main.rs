@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-MOL-1.0
 mod logo;
 mod setup;
 use orbit_i18n::Language;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-MOL-1.0
 use orbit_kit::{
     geom::{Rect, Size},
     painter::Painter,
