@@ -26,7 +26,7 @@ Architecture: $arch
 Section: x11
 Priority: optional
 Maintainer: PinkStarOS <noreply@users.noreply.github.com>
-Depends: orbit-settings (>= 1.2.0), orbit-theme-icons, libc6 (>= 2.41), libgcc-s1, libxkbcommon0, libpam0g, libcrypt1, pkexec
+Depends: orbit-settings (>= 1.3.0), orbit-theme-icons, libc6 (>= 2.41), libgcc-s1, libxkbcommon0, libpam0g, libcrypt1, pkexec
 Suggests: zenit (>= 1.1)
 Description: Welcome and desktop setup for PinkStarOS Orbit
  DayBreak greets a new account after the first sign-in and leads
