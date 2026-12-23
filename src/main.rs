@@ -35,7 +35,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     orbit_i18n::add_catalog(include_str!("../i18n/en.toml"));
     let store = Store::from_env();
     orbit_settings::language::apply(&store);
-    let mut args = env::args().skip(1);
+    let mut args = arguments().skip(1);
     let (mut demo, mut first, mut lang) = (false, false, None);
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -82,6 +82,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     wayland::run(move |rt| setup::open(rt, page, lang, backend, events))?;
     Ok(())
 }
+
+/// The command line like `std::env::args`. That one ends the program with a
+/// panic when an argument is not UTF-8; here such an argument arrives in a
+/// readable form and is answered like any other unknown argument.
+fn arguments() -> impl ExactSizeIterator<Item = String> {
+    std::env::args_os().map(|argument| argument.to_string_lossy().into_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
